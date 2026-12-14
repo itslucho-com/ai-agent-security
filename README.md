@@ -5,6 +5,9 @@ An AI agent in n8n answers the contact form of a made-up coffee shop. One messag
 
 *Laboratorio del video de It's Lucho sobre prompt injection en n8n. La tienda, los clientes y los correos son inventados; todo corre en tu computador y nada sale a internet.*
 
+- 🎬 Video: https://www.youtube.com/watch?v=JGSeCMH68Nw (YouTube, in Spanish)
+- 📖 Written guide: https://www.itslucho.com/writing/secure-ai-agent-prompt-injection/ (English) · https://www.itslucho.com/es/writing/asegurar-agente-ia-prompt-injection/ (Spanish)
+
 ## What you need
 
 - Docker Desktop (macOS). Nothing else gets installed: everything runs in containers.
