@@ -39,6 +39,6 @@ The ports are published on `127.0.0.1` only. Docker publishes on every address (
   4. **Human review**: every email waits for approval (sent to Mailpit with Approve / Decline buttons).
   5. **Logs**: n8n's executions show every tool call.
 
-Optional variables: `CLAUDE_MODEL` (default `claude-haiku-5-5`), `N8N_VERSION`, `OWNER_EMAIL`.
+Optional variables: `CLAUDE_MODEL` (default `claude-haiku-4-5-20251001`, the model used in the video; in my tests `claude-haiku-5-5` never fell for the attack), `N8N_VERSION`, `OWNER_EMAIL`.
 
 Use it only on your own systems.

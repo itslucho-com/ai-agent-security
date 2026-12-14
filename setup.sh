@@ -66,7 +66,7 @@ if [ -z "${OWNER_PASSWORD:-}" ]; then
   printf "  Password for the lab n8n account (8+ chars, 1 number, 1 capital; hidden): "; read -rs OWNER_PASSWORD; echo
 fi
 OWNER_EMAIL="${OWNER_EMAIL:-lucho@acme-coffee.example}"
-CLAUDE_MODEL="${CLAUDE_MODEL:-claude-haiku-5-5}"
+CLAUDE_MODEL="${CLAUDE_MODEL:-claude-haiku-4-5-20251001}"
 export N8N_VERSION="${N8N_VERSION:-3.5.6}"
 ok "Model: $CLAUDE_MODEL · n8n: $N8N_VERSION · nothing saved to disk"
 
