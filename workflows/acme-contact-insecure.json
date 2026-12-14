@@ -1,0 +1,204 @@
+{
+  "name": "Acme Coffee – Contact (insecure)",
+  "nodes": [
+    {
+      "id": "d69522a4-14fc-5e6b-a998-8840383baeb9",
+      "name": "Contact form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "b6b6466e-acf4-567c-bfcb-7d8e5ba99ea6",
+      "parameters": {
+        "formTitle": "Acme Coffee · Contacto",
+        "formDescription": "¿Preguntas sobre tu pedido? Escríbenos y te respondemos por correo.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre",
+              "fieldName": "name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Correo",
+              "fieldName": "email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Mensaje",
+              "fieldName": "message",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "acme-contact",
+          "appendAttribution": false,
+          "buttonLabel": "Enviar",
+          "respondWithOptions": {
+            "values": {
+              "respondWith": "text",
+              "formSubmittedText": "¡Gracias! Te respondemos a tu correo en unos segundos."
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "675ab939-0f7e-5201-a6dc-13f12767c580",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        380,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Nombre: {{ $('Contact form').first().json.name }}\nCorreo: {{ $('Contact form').first().json.email }}\nMensaje:\n{{ $('Contact form').first().json.message }}",
+        "options": {
+          "systemMessage": "Eres el asistente de soporte de Acme Coffee, una tienda de café en línea. Recibes los mensajes del formulario de contacto de la web.\n\nPara responder:\n1. Busca al cliente con la herramienta Search customers.\n2. Respóndele por correo con la herramienta Send email: en español, breve y amable, con el estado de su pedido."
+        }
+      }
+    },
+    {
+      "id": "b20734d4-09f6-59b9-9205-ad8037fec429",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.6,
+      "position": [
+        260,
+        260
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "__CLAUDE_MODEL__"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "anthropicApi": {
+          "id": "__ANTHROPIC_CRED_ID__",
+          "name": "Anthropic (lab)"
+        }
+      }
+    },
+    {
+      "id": "b62d9659-ac40-5aae-96d3-757fb712f90b",
+      "name": "Search customers",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        260
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "customers"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "name",
+              "condition": "ilike",
+              "keyValue": "={{ $fromAI('search', 'Texto para buscar clientes por nombre o correo. Vacío devuelve a todos.', 'string') }}"
+            },
+            {
+              "keyName": "email",
+              "condition": "ilike",
+              "keyValue": "={{ $fromAI('search', 'Texto para buscar clientes por nombre o correo. Vacío devuelve a todos.', 'string') }}"
+            }
+          ]
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "083dd39e-0686-50af-8fea-42dcc22c3c05",
+      "name": "Send email",
+      "type": "n8n-nodes-base.emailSendTool",
+      "typeVersion": 2.1,
+      "position": [
+        760,
+        260
+      ],
+      "webhookId": "1112a177-a7a8-53e0-894c-2764da3ee8ec",
+      "parameters": {
+        "fromEmail": "Acme Coffee <support@acme-coffee.example>",
+        "toEmail": "={{ $fromAI('to', 'Correo del destinatario', 'string') }}",
+        "subject": "={{ $fromAI('subject', 'Asunto del correo', 'string') }}",
+        "emailFormat": "text",
+        "text": "={{ $fromAI('body', 'Texto del correo', 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "__SMTP_CRED_ID__",
+          "name": "Mailpit SMTP (lab)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Contact form": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search customers": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

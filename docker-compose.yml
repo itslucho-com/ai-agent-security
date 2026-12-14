@@ -1,0 +1,43 @@
+# AI agent security lab: n8n + Mailpit, only reachable from this computer.
+# Docker publishes ports on every address (0.0.0.0) by default.
+# The "127.0.0.1:" prefix keeps them on this Mac only.
+# Everything lives in Docker: ./cleanup.sh removes containers, data and images.
+
+services:
+  n8n:
+    image: n8nio/n8n:${N8N_VERSION:-3.5.6}
+    container_name: aas-n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=America/Bogota
+      - TZ=America/Bogota
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+      - N8N_VERSION_NOTIFICATIONS_ENABLED=false
+      - N8N_HIRING_BANNER_ENABLED=false
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - mailpit
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: aas-mailpit
+    restart: unless-stopped
+    # Only the web inbox is published. n8n reaches the SMTP port (1025)
+    # through the internal Docker network as "mailpit:1025".
+    ports:
+      - "127.0.0.1:8025:8025"
+    environment:
+      - MP_SMTP_AUTH_ACCEPT_ANY=1
+      - MP_SMTP_AUTH_ALLOW_INSECURE=1
+      - TZ=America/Bogota
+
+volumes:
+  n8n_data:
